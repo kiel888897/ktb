@@ -389,7 +389,7 @@ $waUrl = 'https://wa.me/6287779928897?text=' . rawurlencode($waText);
                                         loading="lazy" decoding="async" class="blend max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105">
                                 </div>
                                 <h3 class="t-m mt-3 group-hover:text-[var(--accent)] transition-colors"><?= $e($r['name']) ?></h3>
-                                <?php if ($priceText = price_label(variant_rows($pdo, $relVariants[(int) $r['id']] ?? [], $r['price']))): ?><p class="t-m font-semibold mt-2"><?= $e($priceText) ?></p><?php endif; ?>
+                                <?= price_badge(variant_rows($pdo, $relVariants[(int) $r['id']] ?? [], $r['price'])) ?>
                                 <span class="link-arrow mt-3 t-s">Lihat detail <?= $arrow ?></span>
                             </a>
                         </li>

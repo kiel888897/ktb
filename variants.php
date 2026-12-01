@@ -158,6 +158,21 @@ if (!function_exists('variants_available')) {
         if ($s['low'] === null) {
             return '';
         }
-        return ($s['low'] === $s['high'] ? '' : 'Mulai ') . rupiah($s['low']);
+        // "Mulai" juga bila ada model bernama yang belum berharga (harga itu belum berlaku untuk semuanya)
+        $unpriced = count(array_filter($rows, fn($r) => $r['price'] === null && $r['label'] !== ''));
+        return ($s['low'] === $s['high'] && !$unpriced ? '' : 'Mulai ') . rupiah($s['low']);
+    }
+
+    /** HTML harga untuk kartu produk: label kecil "Mulai" di atas angka (agar tidak terpotong di layar sempit). */
+    function price_badge(array $rows): string
+    {
+        $t = price_label($rows);
+        if ($t === '') {
+            return '';
+        }
+        $from = strpos($t, 'Mulai ') === 0;
+        $amount = $from ? substr($t, 6) : $t;
+        return '<p class="mt-2">' . ($from ? '<span class="t-s text-[var(--soft)] block">Mulai</span>' : '')
+            . '<span class="t-m font-semibold">' . htmlspecialchars($amount, ENT_QUOTES, 'UTF-8') . '</span></p>';
     }
 }
