@@ -1,6 +1,7 @@
 <?php
 require 'admin/config/database.php';
 require_once __DIR__ . '/image-helper.php';
+require_once __DIR__ . '/variants.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -41,7 +42,12 @@ if (!$product) {
     exit;
 }
 $product['brand_name'] = nice_brand($product['brand_name']);
-$sellPrice = sell_price($pdo, $product['price']);
+// Model & harga per model (jatuh ke satu harga lama bila belum ada varian)
+$variantRows = variant_rows($pdo, variants_for($pdo, [(int) $product['id']])[(int) $product['id']] ?? [], $product['price'], (string) ($product['model'] ?? ''));
+$span = price_span($variantRows);
+$sellPrice = $span['low'];
+$priceLabel = price_label($variantRows);
+$modelRows = count(array_filter($variantRows, fn($r) => $r['label'] !== '')) >= 2 && $span['n'] > 0 ? $variantRows : [];
 
 /*
 |--------------------------------------------------------------------------
@@ -91,6 +97,7 @@ $relStmt->execute([
 ]);
 
 $related = $relStmt->fetchAll(PDO::FETCH_ASSOC);
+$relVariants = variants_for($pdo, array_column($related, 'id'));
 
 $site = 'https://www.kusumatrisnabali.com';
 $clean = fn($s) => trim(preg_replace('/\s+/u', ' ', strip_tags((string) $s)));
@@ -149,15 +156,29 @@ $productLd = [
     'category' => $clean($product['category_name'] . ' > ' . $product['subcategory_name']),
 ];
 if ($sellPrice) {
-    $productLd['offers'] = [
+    $mkOffer = fn($price, $label = '') => array_filter([
         '@type' => 'Offer',
+        'name' => $label !== '' ? $clean($label) : null,
         'url' => $seoUrl,
-        'price' => (string) $sellPrice,
+        'price' => (string) $price,
         'priceCurrency' => 'IDR',
         'availability' => 'https://schema.org/' . ((int) $product['stock'] > 0 ? 'InStock' : 'BackOrder'),
         'itemCondition' => 'https://schema.org/NewCondition',
         'seller' => ['@id' => $site . '/#store'],
-    ];
+    ], fn($v) => $v !== null);
+    $pricedRows = array_values(array_filter($variantRows, fn($r) => $r['price'] !== null));
+    if ($span['low'] === $span['high'] || count($pricedRows) === 1) {
+        $productLd['offers'] = $mkOffer($span['low']);
+    } else {
+        $productLd['offers'] = [
+            '@type' => 'AggregateOffer',
+            'priceCurrency' => 'IDR',
+            'lowPrice' => (string) $span['low'],
+            'highPrice' => (string) $span['high'],
+            'offerCount' => count($pricedRows),
+            'offers' => array_map(fn($r) => $mkOffer($r['price'], $r['label']), $pricedRows),
+        ];
+    }
 }
 
 $breadcrumbItems = [
@@ -309,7 +330,22 @@ $waUrl = 'https://wa.me/6287779928897?text=' . rawurlencode($waText);
                 </dl>
 
                 <?php if ($sellPrice): ?>
-                    <p class="mt-6"><span class="t-s text-[var(--soft)] block">Harga</span><span class="t-l font-semibold"><?= rupiah($sellPrice) ?></span></p>
+                    <p class="mt-6"><span class="t-s text-[var(--soft)] block">Harga</span><span class="t-l font-semibold"><?= $e($priceLabel) ?></span></p>
+                <?php endif; ?>
+                <?php if ($modelRows): ?>
+                    <p class="t-s text-[var(--soft)] mt-4">Harga per model (ketuk untuk tanya lewat WhatsApp)</p>
+                    <ul class="mt-2" style="display:grid;gap:8px">
+                        <?php foreach ($modelRows as $mr):
+                            $mrUrl = 'https://wa.me/6287779928897?text=' . rawurlencode('Halo Kusuma Trisna Bali, saya tertarik dengan produk ' . $clean($product['name']) . ' model ' . $clean($mr['label']) . '. Apakah stoknya tersedia?'); ?>
+                            <li>
+                                <a href="<?= $e($mrUrl) ?>" target="_blank" rel="noopener" class="tile !p-4 t-s transition-colors hover:bg-[var(--tile-2)]"
+                                    style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+                                    <span class="font-semibold"><?= $e($mr['label']) ?></span>
+                                    <span><?= $mr['price'] !== null ? $e(rupiah($mr['price'])) : 'Tanya harga' ?></span>
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
                 <?php endif; ?>
                 <a href="<?= $e($waUrl) ?>" target="_blank" rel="noopener" class="btn w-full mt-6 !py-4"><?= $sellPrice ? 'Tanya stok' : 'Tanya stok &amp; harga' ?> di WhatsApp <?= $arrow ?></a>
                 <div class="mt-[var(--gap)] grid grid-cols-2 gap-[var(--gap)]">
@@ -353,7 +389,7 @@ $waUrl = 'https://wa.me/6287779928897?text=' . rawurlencode($waText);
                                         loading="lazy" decoding="async" class="blend max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105">
                                 </div>
                                 <h3 class="t-m mt-3 group-hover:text-[var(--accent)] transition-colors"><?= $e($r['name']) ?></h3>
-                                <?php if ($price = sell_price($pdo, $r['price'])): ?><p class="t-m font-semibold mt-2"><?= rupiah($price) ?></p><?php endif; ?>
+                                <?php if ($priceText = price_label(variant_rows($pdo, $relVariants[(int) $r['id']] ?? [], $r['price']))): ?><p class="t-m font-semibold mt-2"><?= $e($priceText) ?></p><?php endif; ?>
                                 <span class="link-arrow mt-3 t-s">Lihat detail <?= $arrow ?></span>
                             </a>
                         </li>

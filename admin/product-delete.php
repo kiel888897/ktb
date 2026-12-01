@@ -2,6 +2,7 @@
 require 'auth.php';
 require_role(['admin', 'superadmin']);
 require 'config/database.php';
+require_once __DIR__ . '/../variants.php';
 
 // ===== VALIDASI ID =====
 $id = (int)($_GET['id'] ?? 0);
@@ -38,6 +39,9 @@ foreach ($images as $img) {
 // ===== HAPUS DATA GAMBAR =====
 $stmt = $pdo->prepare("DELETE FROM product_images WHERE product_id = ?");
 $stmt->execute([$id]);
+
+// ===== HAPUS VARIAN (MODEL & HARGA) =====
+variants_delete($pdo, (int)$id);
 
 // ===== HAPUS DATA PRODUK =====
 $stmt = $pdo->prepare("DELETE FROM products WHERE id = ?");

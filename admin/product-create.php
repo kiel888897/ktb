@@ -2,6 +2,9 @@
 require 'auth.php';
 require_role(['admin', 'superadmin']);
 require 'config/database.php';
+require_once __DIR__ . '/../variants.php';
+$variantsOk = variants_available($pdo);
+$variantRows = [['', null]];
 
 $brands = $pdo->query("SELECT id, name FROM brands ORDER BY name")->fetchAll();
 $categories = $pdo->query("SELECT id, name FROM categories ORDER BY name")->fetchAll();
@@ -183,6 +186,7 @@ $partners = $pdo->query("SELECT id, name FROM partners WHERE is_active = 1 ORDER
                                     </select>
                                 </div>
 
+                                <?php if (!$variantsOk): ?>
                                 <!-- Price -->
                                 <div>
                                     <label class="mb-2 block font-medium text-gray-700 text-theme-sm dark:text-gray-300">
@@ -193,6 +197,8 @@ $partners = $pdo->query("SELECT id, name FROM partners WHERE is_active = 1 ORDER
                                                text-gray-800 outline-none focus:border-brand-500
                                                dark:border-gray-700 dark:text-white/90" />
                                 </div>
+
+                                <?php endif; ?>
 
                                 <!-- Stock -->
                                 <div>
@@ -205,6 +211,7 @@ $partners = $pdo->query("SELECT id, name FROM partners WHERE is_active = 1 ORDER
                                                dark:border-gray-700 dark:text-white/90" required />
                                 </div>
 
+                                <?php if ($variantsOk): include __DIR__ . '/variants-fields.php'; else: ?>
                                 <!-- Model -->
                                 <div>
                                     <label class="mb-2 block font-medium text-gray-700 text-theme-sm dark:text-gray-300">
@@ -215,6 +222,8 @@ $partners = $pdo->query("SELECT id, name FROM partners WHERE is_active = 1 ORDER
                                                text-gray-800 outline-none focus:border-brand-500
                                                dark:border-gray-700 dark:text-white/90" />
                                 </div>
+                                <?php endif; ?>
+
                                 <!-- Short Description -->
                                 <div>
                                     <label class="mb-2 block font-medium text-gray-700 dark:text-gray-300">

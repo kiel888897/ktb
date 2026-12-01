@@ -1,6 +1,7 @@
 <?php
 require 'admin/config/database.php';
 require_once __DIR__ . '/image-helper.php';
+require_once __DIR__ . '/variants.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -83,6 +84,7 @@ $sql = "
 $stmt = $pdo->prepare($sql);
 $stmt->execute([$brand_id]);
 $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$cardVariants = variants_for($pdo, array_column($products, 'id'));
 
 $site = 'https://www.kusumatrisnabali.com';
 $brandName = nice_brand($current_brand['name'] ?? '');
@@ -312,7 +314,7 @@ $waUrl = 'https://wa.me/6287779928897?text=' . rawurlencode('Halo Kusuma Trisna 
                                 <div class="mt-3 flex-1">
                                     <h3 class="t-m group-hover:text-[var(--accent)] transition-colors"><?= $e($p['name']) ?></h3>
                                     <p class="t-s text-[var(--soft)] mt-1"><?= $e($p['subcategory_name']) ?></p>
-                                    <?php if ($price = sell_price($pdo, $p['price'])): ?><p class="t-m font-semibold mt-2"><?= rupiah($price) ?></p><?php endif; ?>
+                                    <?php if ($priceText = price_label(variant_rows($pdo, $cardVariants[(int) $p['id']] ?? [], $p['price']))): ?><p class="t-m font-semibold mt-2"><?= $e($priceText) ?></p><?php endif; ?>
                                 </div>
                                 <span class="link-arrow mt-4 t-s">Lihat detail <?= $arrow ?></span>
                             </a>

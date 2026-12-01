@@ -2,6 +2,7 @@
 require 'auth.php';
 require_role(['admin', 'superadmin']);
 require 'config/database.php';
+require_once __DIR__ . '/../variants.php';
 
 $id = (int)($_GET['id'] ?? 0);
 if (!$id) {
@@ -22,6 +23,17 @@ $brands = $pdo->query("SELECT id, name FROM brands ORDER BY name")->fetchAll();
 $categories = $pdo->query("SELECT id, name FROM categories ORDER BY name")->fetchAll();
 $subcategories = $pdo->query("SELECT id, name FROM subcategories ORDER BY name")->fetchAll();
 $partners = $pdo->query("SELECT id, name FROM partners WHERE is_active = 1 ORDER BY name")->fetchAll();
+
+$variantsOk = variants_available($pdo);
+$variantRows = [];
+if ($variantsOk) {
+    foreach (variants_for($pdo, [$id])[$id] ?? [] as $v) {
+        $variantRows[] = [$v['label'], $v['price']];
+    }
+    if (!$variantRows) {
+        $variantRows[] = ['', null];
+    }
+}
 
 $imagesStmt = $pdo->prepare("SELECT * FROM product_images WHERE product_id = ? ORDER BY is_main DESC, sort_order ASC");
 $imagesStmt->execute([$id]);
@@ -189,12 +201,15 @@ $images = $imagesStmt->fetchAll();
                                         </select>
                                     </div>
 
+                                    <?php if (!$variantsOk): ?>
                                     <div>
                                         <label class="mb-2 block font-medium text-gray-700 dark:text-gray-300">Price</label>
                                         <input name="price" type="number" step="0.01"
                                             value="<?= number_format((float)$product['price'], 2, '.', ''); ?>"
                                             class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 dark:border-gray-700 dark:text-white/90">
                                     </div>
+
+                                    <?php endif; ?>
 
                                     <div>
                                         <label class="mb-2 block font-medium text-gray-700 dark:text-gray-300">Stock</label>
@@ -204,6 +219,7 @@ $images = $imagesStmt->fetchAll();
                                     </div>
                                 </div>
 
+                                <?php if ($variantsOk): include __DIR__ . '/variants-fields.php'; else: ?>
                                 <!-- Model -->
                                 <div>
                                     <label class="mb-2 block font-medium text-gray-700 text-theme-sm dark:text-gray-300">
@@ -215,6 +231,8 @@ $images = $imagesStmt->fetchAll();
                                                text-gray-800 outline-none focus:border-brand-500
                                                dark:border-gray-700 dark:text-white/90">
                                 </div>
+
+                                <?php endif; ?>
 
                                 <!-- Short Description -->
                                 <div>

@@ -2,6 +2,7 @@
 require 'auth.php';
 require_role(['admin', 'superadmin']);
 require 'config/database.php';
+require_once __DIR__ . '/../variants.php';
 
 // ===== VALIDASI METHOD =====
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -19,13 +20,19 @@ $brand_id = (int)($_POST['brand_id'] ?? 0);
 $category_id = (int)($_POST['category_id'] ?? 0);
 $subcategory_id = (int)($_POST['subcategory_id'] ?? 0);
 $partner_id = ($_POST['partner_id'] !== '') ? (int)$_POST['partner_id'] : null;
-$price = ($_POST['price'] !== '' && isset($_POST['price'])) ? (float)$_POST['price'] : null;
+$price = (($_POST['price'] ?? '') !== '') ? (float)$_POST['price'] : null;
 $stock = ($_POST['stock'] !== '' && isset($_POST['stock'])) ? (int)$_POST['stock'] : null;
 $short_description = trim($_POST['short_description'] ?? '');
 $description = trim($_POST['description'] ?? '');
 $specifications = trim($_POST['specifications'] ?? '');
 $is_featured = isset($_POST['is_featured']) ? (int)$_POST['is_featured'] : 0;
 $is_active = isset($_POST['is_active']) ? (int)$_POST['is_active'] : 1;
+
+// Model & harga per model (form baru): kolom model/price lama diturunkan dari baris-barisnya
+$useVariants = isset($_POST['variant_label']) && is_array($_POST['variant_label']);
+if ($useVariants) {
+    [$model, $price] = variants_summary(variants_normalize($_POST['variant_label'], (array)($_POST['variant_price'] ?? [])));
+}
 
 // ===== VALIDASI =====
 if (!$id || $name === '' || $slug === '' || !$brand_id || !$category_id || !$subcategory_id) {
@@ -88,6 +95,10 @@ $stmt->execute([
     $is_active,
     $id
 ]);
+
+if ($useVariants) {
+    variants_save($pdo, $id, $_POST['variant_label'], (array)($_POST['variant_price'] ?? []));
+}
 
 // ===== HANDLE UPLOAD IMAGE BARU =====
 $uploadDir = 'uploads/products/';
