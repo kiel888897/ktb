@@ -274,6 +274,26 @@ $waUrl = 'https://wa.me/6287779928897?text=' . rawurlencode('Halo Kusuma Trisna 
             <p class="t-s mt-6">Lebih suka datang sendiri? Anda juga bisa <a href="contact.php" class="underline underline-offset-4 hover:text-[var(--accent)]">membawa barang langsung ke toko</a>.</p>
         </section>
 
+        <!-- Teknisi saat bekerja -->
+        <section class="mt-24 lg:mt-32">
+            <h2 class="t-h">Teknisi kami saat bekerja</h2>
+            <p class="t-s mt-4 max-w-xl">TV dikerjakan langsung oleh teknisi Kusuma Trisna Bali, di atas alas agar layar dan casing tidak tergores.</p>
+            <div class="mt-10 grid lg:grid-cols-12 gap-[var(--gap)] gap-y-10" data-reveal>
+                <figure class="lg:col-span-5">
+                    <div class="tile tile--photo h-[70vw] lg:h-[380px]"><img src="assets/img/teknisi-1.webp" srcset="assets/img/teknisi-1-800.webp 800w, assets/img/teknisi-1.webp 1280w" sizes="(min-width: 1024px) 40vw, 100vw" width="1280" height="960" loading="lazy" decoding="async" alt="Teknisi Kusuma Trisna Bali memeriksa mainboard dan power supply TV"></div>
+                    <figcaption class="t-s text-[var(--soft)] mt-3">Panel belakang dibuka untuk memeriksa mainboard dan power supply.</figcaption>
+                </figure>
+                <figure class="lg:col-span-3">
+                    <div class="tile tile--photo h-[70vw] lg:h-[380px]"><img src="assets/img/teknisi-2.webp" srcset="assets/img/teknisi-2-600.webp 600w, assets/img/teknisi-2.webp 960w" sizes="(min-width: 1024px) 25vw, 100vw" width="960" height="1280" loading="lazy" decoding="async" alt="Teknisi Kusuma Trisna Bali melepas penutup belakang TV"></div>
+                    <figcaption class="t-s text-[var(--soft)] mt-3">Penutup belakang dilepas dengan hati-hati.</figcaption>
+                </figure>
+                <figure class="lg:col-span-4">
+                    <div class="tile tile--photo h-[70vw] lg:h-[380px]"><img src="assets/img/teknisi-3.webp" srcset="assets/img/teknisi-3-800.webp 800w, assets/img/teknisi-3.webp 1280w" sizes="(min-width: 1024px) 33vw, 100vw" width="1280" height="960" loading="lazy" decoding="async" alt="Teknisi Kusuma Trisna Bali membuka baut casing TV dengan obeng"></div>
+                    <figcaption class="t-s text-[var(--soft)] mt-3">Baut casing dibuka dan dipasang kembali dengan obeng.</figcaption>
+                </figure>
+            </div>
+        </section>
+
         <?php if ($partners): ?>
             <section class="mt-24 lg:mt-32 grid lg:grid-cols-12 gap-[var(--gap)] items-center" data-reveal>
                 <h2 class="t-m lg:col-span-3 mb-4 lg:mb-0">Service center resmi untuk</h2>
