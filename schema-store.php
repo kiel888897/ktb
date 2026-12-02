@@ -47,7 +47,7 @@ jsonld([
     'legalName' => 'CV. Kusuma Trisna Bali',
     'url' => SITE_URL . '/',
     'logo' => SITE_URL . '/assets/logo.png',
-    'image' => SITE_URL . '/assets/og-image.jpg',
+    'image' => [SITE_URL . '/assets/img/toko-depan.jpg', SITE_URL . '/assets/og-image.jpg'],
     'description' => 'Distributor dan pusat layanan perbaikan elektronik di Tabanan, Bali sejak 2019.',
     'foundingDate' => '2019',
     'telephone' => '+6287779928897',
