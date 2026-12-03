@@ -116,9 +116,18 @@ if (!empty($product['model']) && strpos($product['model'], '|') === false && mb_
 if (mb_stripos($titleCore, $clean($product['brand_name'])) === false) {
     $titleCore .= ' - ' . $clean($product['brand_name']);
 }
-$seoTitle = $titleCore . ' | Kusuma Trisna Bali';
-if (mb_strlen($seoTitle) > 65) {
-    $seoTitle = $titleCore;
+// Banyak kueri berbentuk "<model> spesifikasi"/"harga"; pilih judul terlengkap yang muat (maks 65 karakter)
+$titleExtra = trim(strip_tags((string) $product['specifications'])) !== '' ? 'Spesifikasi & Harga' : 'Harga & Stok';
+$seoTitle = $titleCore;
+foreach ([
+    $titleCore . ': ' . $titleExtra . ' | Kusuma Trisna Bali',
+    $titleCore . ': ' . $titleExtra,
+    $titleCore . ' | Kusuma Trisna Bali',
+] as $candidate) {
+    if (mb_strlen($candidate) <= 65) {
+        $seoTitle = $candidate;
+        break;
+    }
 }
 
 // Description: Short Description, atau potongan awal deskripsi panjang bila kosong (dipotong di batas kata)

@@ -6,6 +6,9 @@ ErrorDocument 404 /404.php
     RewriteEngine On
     RewriteBase /
 
+    # Alamat situs versi lama: produk.php -> products.php (query string ikut)
+    RewriteRule ^produk\.php$ https://www.kusumatrisnabali.com/products.php [L,R=301]
+
     # Situs juga bisa terbuka lewat nama subfolder hosting: arahkan ke alamat asli agar tidak dobel
     # Query string ikut otomatis; jangan ditangkap, Apache menolak "?" dari backreference (403)
     RewriteCond %{THE_REQUEST} \s/+kusumatrisnabali\.com(/[^\s?]*)?[\s?] [NC]
