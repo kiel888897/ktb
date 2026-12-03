@@ -159,8 +159,9 @@ $metaDesc = mb_strimwidth(
         : 'Brand elektronik resmi yang didistribusikan Kusuma Trisna Bali di Tabanan, Bali.'),
     0, 160, '…', 'UTF-8'
 );
-$ogImage = !empty($current_brand['logo'])
-    ? $site . '/admin/uploads/brands/' . rawurlencode($current_brand['logo'])
+$ogLogo = brand_logo($current_brand['logo'] ?? '');
+$ogImage = $ogLogo
+    ? $site . '/admin/uploads/brands/' . rawurlencode(basename($ogLogo))
     : $site . '/assets/products-og.jpg';
 ?>
 
@@ -247,7 +248,7 @@ $niceName = function ($n) {
 };
 $arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 $brandNice = $niceName($brandName);
-$brandLogo = !empty($current_brand['logo']) ? 'admin/uploads/brands/' . $current_brand['logo'] : 'assets/img/logo.png';
+$brandLogo = brand_logo($current_brand['logo'] ?? '') ?? 'assets/img/logo.png';
 $waUrl = 'https://wa.me/6287779928897?text=' . rawurlencode('Halo Kusuma Trisna Bali, saya ingin bertanya tentang ' . ($serviceOnly ? 'service ' : 'produk ') . $brandNice . '.');
 ?>
 
@@ -363,7 +364,11 @@ $waUrl = 'https://wa.me/6287779928897?text=' . rawurlencode('Halo Kusuma Trisna 
                         <a href="brand-product.php?brand=<?= urlencode($b['slug']) ?>" <?= $on ? 'aria-current="page"' : '' ?>
                             class="tile !p-3 flex items-center justify-center aspect-[3/2] transition-colors <?= $on ? '!bg-[var(--tile-2)] outline outline-2 outline-[var(--ink)] -outline-offset-2' : 'hover:bg-[var(--tile-2)]' ?>"
                             title="Produk <?= $e($niceName($b['name'])) ?>">
-                            <img src="<?= $e(thumb_src('admin/uploads/brands/' . $b['logo'], 240)) ?>" alt="<?= $e($niceName($b['name'])) ?>" loading="lazy" decoding="async" class="blend max-h-full max-w-full object-contain">
+                            <?php if ($logoPath = brand_logo($b['logo'])): ?>
+                                <img src="<?= $e(thumb_src($logoPath, 240)) ?>" alt="<?= $e($niceName($b['name'])) ?>" loading="lazy" decoding="async" class="blend max-h-full max-w-full object-contain">
+                            <?php else: ?>
+                                <span class="t-s font-semibold text-center"><?= $e($niceName($b['name'])) ?></span>
+                            <?php endif; ?>
                         </a>
                     </li>
                 <?php endforeach; ?>

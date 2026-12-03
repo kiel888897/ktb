@@ -325,8 +325,12 @@ $arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
                                 <a href="brand-product.php?brand=<?= $e($brand['slug']) ?>"
                                     class="tile !p-3 flex items-center justify-center aspect-[3/2] transition-colors hover:bg-[var(--tile-2)]"
                                     title="Produk <?= $e($brandName($brand['name'])) ?>">
-                                    <img src="<?= $e(thumb_src('admin/uploads/brands/' . $brand['logo'], 240)) ?>" alt="<?= $e($brandName($brand['name'])) ?>"
-                                        loading="lazy" decoding="async" class="blend max-h-full max-w-full object-contain">
+                                    <?php if ($logoPath = brand_logo($brand['logo'])): ?>
+                                        <img src="<?= $e(thumb_src($logoPath, 240)) ?>" alt="<?= $e($brandName($brand['name'])) ?>"
+                                            loading="lazy" decoding="async" class="blend max-h-full max-w-full object-contain">
+                                    <?php else: ?>
+                                        <span class="t-s font-semibold text-center"><?= $e($brandName($brand['name'])) ?></span>
+                                    <?php endif; ?>
                                 </a>
                             </li>
                         <?php endforeach; ?>

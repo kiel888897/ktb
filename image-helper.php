@@ -30,6 +30,19 @@ if (!function_exists('sell_price')) {
     }
 }
 
+// Path logo merek hanya bila filenya benar-benar ada (folder upload tidak ikut git; file bisa hilang di server).
+if (!function_exists('brand_logo')) {
+    function brand_logo($logo): ?string
+    {
+        $logo = basename((string) $logo);
+        if ($logo === '' || $logo === 'default.png') {
+            return null;
+        }
+        $rel = 'admin/uploads/brands/' . $logo;
+        return is_file(__DIR__ . '/' . $rel) ? $rel : null;
+    }
+}
+
 if (!function_exists('thumb_src')) {
     function thumb_src(string $path, int $w): string
     {
