@@ -272,7 +272,7 @@ $faqs = [
                 Sales: <a href="tel:+6287779928897" class="hover:text-white">0877-7992-8897</a><br>
                 <a href="mailto:info@kusumatrisnabali.com" class="hover:text-white break-all">info@kusumatrisnabali.com</a>
             </div>
-            <p class="sm:col-span-2 lg:col-span-12">© <?= date('Y') ?> Kusuma Trisna Bali</p>
+            <p class="sm:col-span-2 lg:col-span-12">© <?= date('Y') ?> Kusuma Trisna Bali<span data-visits="/visits.php" style="opacity:.75" hidden></span></p>
         </div>
     </footer>
 
@@ -284,6 +284,7 @@ $faqs = [
     </a>
 
     <script src="assets/main.js?v=<?= filemtime($root . '/assets/main.js'); ?>"></script>
+    <script src="/assets/visits.js?v=<?= @filemtime($root . '/assets/visits.js') ?>" defer></script>
 </body>
 
 </html>

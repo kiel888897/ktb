@@ -95,11 +95,13 @@ if (!$fCatalog && isset($pdo)) {
         </div>
 
         <div class="mt-14 flex items-center justify-between gap-4 text-base text-gray-300">
-            <p>© <?= date('Y'); ?> Kusuma Trisna Bali</p>
+            <p>© <?= date('Y'); ?> Kusuma Trisna Bali<span data-visits="/visits.php" style="opacity:.75" hidden></span></p>
             <a href="#top" class="inline-flex items-center gap-2 rounded-[6px] bg-white/10 px-4 py-2 text-white hover:bg-white/20 transition-colors">Ke atas <?= $fArrow ?></a>
         </div>
     </div>
 </footer>
+
+<script src="/assets/visits.js?v=<?= @filemtime(__DIR__ . '/assets/visits.js') ?>" defer></script>
 
 <!-- Tombol WhatsApp melayang -->
 <a href="https://wa.me/6287779928897" target="_blank" rel="noopener noreferrer"
