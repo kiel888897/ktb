@@ -1,4 +1,5 @@
 <?php
+if (!isset($variantRows)) { http_response_code(404); exit; } // hanya lewat include
 // Bagian form "Model & Harga" (dipakai product-create.php dan product-edit.php).
 // Butuh $variantRows = [[label, harga modal|null], ...] (minimal satu baris, boleh kosong).
 $vInput = 'rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-gray-800 outline-none focus:border-brand-500 dark:border-gray-700 dark:text-white/90';

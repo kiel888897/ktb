@@ -1,4 +1,5 @@
 <?php
+if (!isset($poOn, $poNote)) { http_response_code(404); exit; } // hanya lewat include
 // Bagian form "Pre-order" (dipakai product-create.php dan product-edit.php). Butuh $poOn (bool) dan $poNote (string).
 ?>
 <div>
