@@ -96,6 +96,7 @@ $stmt->execute([
     $id
 ]);
 
+preorder_save($pdo, $id, !empty($_POST['is_preorder']), (string)($_POST['preorder_note'] ?? ''));
 if ($useVariants) {
     variants_save($pdo, $id, $_POST['variant_label'], (array)($_POST['variant_price'] ?? []));
 }

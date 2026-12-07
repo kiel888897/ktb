@@ -2,6 +2,7 @@
 
 require 'admin/config/database.php';
 require_once __DIR__ . '/image-helper.php';
+require_once __DIR__ . '/variants.php';
 
 $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 
@@ -27,7 +28,7 @@ $partners = $pdo->query("
 
 $productSql = "
     SELECT
-        p.id, p.name, p.slug, p.model,
+        p.id, p.name, p.slug, p.model, p.price,
         b.name AS brand,
         s.name AS sub_name, s.slug AS sub_slug,
         pi.image
@@ -68,6 +69,8 @@ foreach ($allProducts as $p) {
     }
 }
 $featured = array_slice($featured, 0, 4);
+$featuredVariants = variants_for($pdo, array_column($featured, 'id'));
+$featuredPreorder = preorder_for($pdo, array_column($featured, 'id'));
 
 // Katalog per subkategori, yang terbanyak dulu
 $catalog = [];
@@ -374,6 +377,8 @@ $arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
                         <div class="pt-3">
                             <p class="<?= $big ? 't-l' : 't-m' ?> group-hover:text-[var(--accent)] transition-colors"><?= $e($p['name']) ?></p>
                             <p class="t-s text-[var(--soft)]"><?= $e(trim($brandName($p['brand'] ?? '') . ' · ' . ($p['sub_name'] ?? ''), ' ·')) ?></p>
+                            <?= price_badge(variant_rows($pdo, $featuredVariants[(int) $p['id']] ?? [], $p['price'])) ?>
+                            <?= preorder_badge($featuredPreorder, (int) $p['id']) ?>
                         </div>
                     </a>
                 <?php endforeach; ?>

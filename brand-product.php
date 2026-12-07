@@ -85,6 +85,7 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute([$brand_id]);
 $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $cardVariants = variants_for($pdo, array_column($products, 'id'));
+$cardPreorder = preorder_for($pdo, array_column($products, 'id'));
 
 $site = 'https://www.kusumatrisnabali.com';
 $brandName = nice_brand($current_brand['name'] ?? '');
@@ -113,6 +114,31 @@ $storeAddress = 'Jl. By Pass Dr. Ir. Soekarno, Banjar Tegal Belodan, Dauh Peken,
 $storeHours = 'Senin sampai Sabtu, pukul 09.00 sampai 17.00 WITA';
 $brandAbout = [];
 $brandFaqs = [];
+// Asal merek (fakta umum, hanya untuk merek yang pasti); menjawab kueri seperti "coocaa produk mana"
+$brandOrigins = [
+    'tcl' => 'Tiongkok. Perusahaan induknya, TCL, berkantor pusat di Huizhou, Guangdong',
+    'iffalcon' => 'Tiongkok. iFFALCON adalah merek TV di bawah grup TCL',
+    'hisense' => 'Tiongkok, dengan kantor pusat di Qingdao',
+    'coocaa' => 'Tiongkok. Coocaa adalah merek TV pintar yang lahir di Shenzhen dan bernaung di bawah Skyworth Group',
+    'changhong' => 'Tiongkok, dari perusahaan Sichuan Changhong di Mianyang',
+    'sharp' => 'Jepang. Sharp Corporation didirikan di Osaka dan kini berkantor pusat di Sakai',
+    'polytron' => 'Indonesia, dari PT Hartono Istana Teknologi di Kudus, Jawa Tengah',
+    'midea' => 'Tiongkok, dengan kantor pusat di Foshan, Guangdong',
+    'gree' => 'Tiongkok, dengan kantor pusat di Zhuhai, Guangdong',
+    'philips-tv' => 'Belanda. TV Philips dikembangkan dan dipasarkan oleh TP Vision dengan lisensi merek Philips',
+    'infinix' => 'Hong Kong, dan merupakan bagian dari Transsion Holdings',
+    'lg' => 'Korea Selatan, dari LG Electronics yang berkantor pusat di Seoul',
+    'beko' => 'Turki',
+    'ariston' => 'Italia',
+];
+$brandOrigin = $current_brand ? ($brandOrigins[$current_brand['slug']] ?? '') : '';
+if ($current_brand && $brandOrigin !== '') {
+    $brandAbout[] = $brandName . ' adalah merek asal ' . $brandOrigin . '.';
+    $brandFaqs[] = [$brandName . ' produk mana?',
+        $brandName . ' adalah merek asal ' . $brandOrigin . '.'
+        . ($products ? ' Di Bali, produk ' . $brandName . ' resmi tersedia di Kusuma Trisna Bali, Tabanan.'
+            : ($isPartner ? ' Di Bali, Kusuma Trisna Bali di Tabanan adalah service center resmi ' . $brandName . '.' : ''))];
+}
 if ($current_brand) {
     if ($products) {
         $subcatText = mb_strtolower($joinId($brandSubcats), 'UTF-8');
@@ -316,6 +342,7 @@ $waUrl = 'https://wa.me/6287779928897?text=' . rawurlencode('Halo Kusuma Trisna 
                                     <h3 class="t-m group-hover:text-[var(--accent)] transition-colors"><?= $e($p['name']) ?></h3>
                                     <p class="t-s text-[var(--soft)] mt-1"><?= $e($p['subcategory_name']) ?></p>
                                     <?= price_badge(variant_rows($pdo, $cardVariants[(int) $p['id']] ?? [], $p['price'])) ?>
+                                    <?= preorder_badge($cardPreorder, (int) $p['id']) ?>
                                 </div>
                                 <span class="link-arrow mt-4 t-s">Lihat detail <?= $arrow ?></span>
                             </a>

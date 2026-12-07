@@ -5,6 +5,9 @@ require 'config/database.php';
 require_once __DIR__ . '/../variants.php';
 $variantsOk = variants_available($pdo);
 $variantRows = [['', null]];
+$poOk = preorder_available($pdo);
+$poOn = false;
+$poNote = '';
 
 $brands = $pdo->query("SELECT id, name FROM brands ORDER BY name")->fetchAll();
 $categories = $pdo->query("SELECT id, name FROM categories ORDER BY name")->fetchAll();
@@ -210,6 +213,8 @@ $partners = $pdo->query("SELECT id, name FROM partners WHERE is_active = 1 ORDER
                                                text-gray-800 outline-none focus:border-brand-500
                                                dark:border-gray-700 dark:text-white/90" required />
                                 </div>
+
+                                <?php if ($poOk) include __DIR__ . '/preorder-fields.php'; ?>
 
                                 <?php if ($variantsOk): include __DIR__ . '/variants-fields.php'; else: ?>
                                 <!-- Model -->

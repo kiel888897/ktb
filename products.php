@@ -166,6 +166,7 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $cardVariants = variants_for($pdo, array_column($products, 'id'));
+$cardPreorder = preorder_for($pdo, array_column($products, 'id'));
 
 /*
 |--------------------------------------------------------------------------
@@ -394,6 +395,7 @@ $field = 'w-full h-[52px] rounded-[var(--r)] bg-[var(--tile)] px-4 text-[var(--i
                                     <h2 class="t-m group-hover:text-[var(--accent)] transition-colors"><?= $e($p['name']) ?></h2>
                                     <p class="t-s text-[var(--soft)] mt-1"><?= $e($niceName($p['brand_name'])) ?> · <?= $e($p['subcategory_name']) ?></p>
                                     <?= price_badge(variant_rows($pdo, $cardVariants[(int) $p['id']] ?? [], $p['price'])) ?>
+                                    <?= preorder_badge($cardPreorder, (int) $p['id']) ?>
                                 </div>
                                 <span class="link-arrow mt-4 t-s">Lihat detail <?= $arrow ?></span>
                             </a>

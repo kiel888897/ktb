@@ -47,6 +47,9 @@ $variantRows = variant_rows($pdo, variants_for($pdo, [(int) $product['id']])[(in
 $span = price_span($variantRows);
 $sellPrice = $span['low'];
 $priceLabel = price_label($variantRows);
+$preorderMap = preorder_for($pdo, [(int) $product['id']]);
+$isPreorder = array_key_exists((int) $product['id'], $preorderMap);
+$preorderNote = $isPreorder ? $preorderMap[(int) $product['id']] : '';
 $modelRows = count(array_filter($variantRows, fn($r) => $r['label'] !== '')) >= 2 && $span['n'] > 0 ? $variantRows : [];
 
 /*
@@ -98,6 +101,7 @@ $relStmt->execute([
 
 $related = $relStmt->fetchAll(PDO::FETCH_ASSOC);
 $relVariants = variants_for($pdo, array_column($related, 'id'));
+$relPreorder = preorder_for($pdo, array_column($related, 'id'));
 
 $site = 'https://www.kusumatrisnabali.com';
 $clean = fn($s) => trim(preg_replace('/\s+/u', ' ', strip_tags((string) $s)));
@@ -171,7 +175,7 @@ if ($sellPrice) {
         'url' => $seoUrl,
         'price' => (string) $price,
         'priceCurrency' => 'IDR',
-        'availability' => 'https://schema.org/' . ((int) $product['stock'] > 0 ? 'InStock' : 'BackOrder'),
+        'availability' => 'https://schema.org/' . ($isPreorder ? 'PreOrder' : ((int) $product['stock'] > 0 ? 'InStock' : 'BackOrder')),
         'itemCondition' => 'https://schema.org/NewCondition',
         'seller' => ['@id' => $site . '/#store'],
     ], fn($v) => $v !== null);
@@ -260,7 +264,9 @@ $arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 $brandNice = $niceName($product['brand_name']);
 $hasModel = trim((string) ($product['model'] ?? '')) !== '';
 $waText = 'Halo Kusuma Trisna Bali, saya tertarik dengan produk ' . $clean($product['name'])
-    . (!empty($product['model']) ? ' (' . $clean($product['model']) . ')' : '') . ($sellPrice ? '. Apakah stoknya tersedia?' : '. Apakah stoknya tersedia dan berapa harganya?');
+    . (!empty($product['model']) ? ' (' . $clean($product['model']) . ')' : '')
+    . ($isPreorder ? '. Saya ingin pre-order, kapan estimasi barangnya datang?'
+        : ($sellPrice ? '. Apakah stoknya tersedia?' : '. Apakah stoknya tersedia dan berapa harganya?'));
 $waUrl = 'https://wa.me/6287779928897?text=' . rawurlencode($waText);
 ?>
 <body id="top" class="home font-['IBM_Plex_Sans'] antialiased">
@@ -338,6 +344,10 @@ $waUrl = 'https://wa.me/6287779928897?text=' . rawurlencode($waText);
                     </div>
                 </dl>
 
+                <?php if ($isPreorder): ?>
+                    <p class="mt-6 tile !p-4 t-s"><span class="font-semibold" style="color:var(--accent)">Pre-order</span>
+                        · barang dipesan dulu, lalu kami kabari saat tiba<?= $preorderNote !== '' ? '. ' . $e($preorderNote) : '' ?>.</p>
+                <?php endif; ?>
                 <?php if ($sellPrice): ?>
                     <p class="mt-6"><span class="t-s text-[var(--soft)] block">Harga</span><span class="t-l font-semibold"><?= $e($priceLabel) ?></span></p>
                 <?php endif; ?>
@@ -345,7 +355,7 @@ $waUrl = 'https://wa.me/6287779928897?text=' . rawurlencode($waText);
                     <p class="t-s text-[var(--soft)] mt-4">Harga per model (ketuk untuk tanya lewat WhatsApp)</p>
                     <ul class="mt-2" style="display:grid;gap:8px">
                         <?php foreach ($modelRows as $mr):
-                            $mrUrl = 'https://wa.me/6287779928897?text=' . rawurlencode('Halo Kusuma Trisna Bali, saya tertarik dengan produk ' . $clean($product['name']) . ' model ' . $clean($mr['label']) . '. Apakah stoknya tersedia?'); ?>
+                            $mrUrl = 'https://wa.me/6287779928897?text=' . rawurlencode('Halo Kusuma Trisna Bali, saya tertarik dengan produk ' . $clean($product['name']) . ' model ' . $clean($mr['label']) . ($isPreorder ? '. Saya ingin pre-order model ini.' : '. Apakah stoknya tersedia?')); ?>
                             <li>
                                 <a href="<?= $e($mrUrl) ?>" target="_blank" rel="noopener" class="tile !p-4 t-s transition-colors hover:bg-[var(--tile-2)]"
                                     style="display:flex;justify-content:space-between;align-items:center;gap:12px">
@@ -356,7 +366,7 @@ $waUrl = 'https://wa.me/6287779928897?text=' . rawurlencode($waText);
                         <?php endforeach; ?>
                     </ul>
                 <?php endif; ?>
-                <a href="<?= $e($waUrl) ?>" target="_blank" rel="noopener" class="btn w-full mt-6 !py-4"><?= $sellPrice ? 'Tanya stok' : 'Tanya stok &amp; harga' ?> di WhatsApp <?= $arrow ?></a>
+                <a href="<?= $e($waUrl) ?>" target="_blank" rel="noopener" class="btn w-full mt-6 !py-4"><?= $isPreorder ? 'Pre-order lewat' : ($sellPrice ? 'Tanya stok di' : 'Tanya stok &amp; harga di') ?> WhatsApp <?= $arrow ?></a>
                 <div class="mt-[var(--gap)] grid grid-cols-2 gap-[var(--gap)]">
                     <a href="tel:+6287779928897" class="tile !p-4 t-s font-semibold transition-colors hover:bg-[var(--tile-2)]">Telepon<span class="block font-normal">0877-7992-8897</span></a>
                     <a href="services.php" class="tile !p-4 t-s font-semibold transition-colors hover:bg-[var(--tile-2)]">Butuh service?<span class="block font-normal">Lacak atau ajukan</span></a>
@@ -399,6 +409,7 @@ $waUrl = 'https://wa.me/6287779928897?text=' . rawurlencode($waText);
                                 </div>
                                 <h3 class="t-m mt-3 group-hover:text-[var(--accent)] transition-colors"><?= $e($r['name']) ?></h3>
                                 <?= price_badge(variant_rows($pdo, $relVariants[(int) $r['id']] ?? [], $r['price'])) ?>
+                                <?= preorder_badge($relPreorder, (int) $r['id']) ?>
                                 <span class="link-arrow mt-3 t-s">Lihat detail <?= $arrow ?></span>
                             </a>
                         </li>

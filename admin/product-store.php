@@ -75,6 +75,7 @@ $stmt->execute([
 ]);
 
 $product_id = $pdo->lastInsertId();
+preorder_save($pdo, (int)$product_id, !empty($_POST['is_preorder']), (string)($_POST['preorder_note'] ?? ''));
 if ($useVariants) {
     variants_save($pdo, (int)$product_id, $_POST['variant_label'], (array)($_POST['variant_price'] ?? []));
 }

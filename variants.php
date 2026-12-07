@@ -3,6 +3,7 @@
 // Tabel dibuat otomatis saat pertama dipakai; bila DB tidak mengizinkan, semua fungsi mundur ke perilaku lama
 // (kolom products.model teks bebas + products.price tunggal).
 require_once __DIR__ . '/image-helper.php';
+require_once __DIR__ . '/preorder.php';
 
 if (!function_exists('variants_available')) {
     /** Pecah kolom model lama ("32\" | 40\"") menjadi daftar label. */

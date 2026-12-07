@@ -25,6 +25,9 @@ $subcategories = $pdo->query("SELECT id, name FROM subcategories ORDER BY name")
 $partners = $pdo->query("SELECT id, name FROM partners WHERE is_active = 1 ORDER BY name")->fetchAll();
 
 $variantsOk = variants_available($pdo);
+$poOk = preorder_available($pdo);
+$poOn = $poOk && !empty($product['is_preorder']);
+$poNote = (string) ($product['preorder_note'] ?? '');
 $variantRows = [];
 if ($variantsOk) {
     foreach (variants_for($pdo, [$id])[$id] ?? [] as $v) {
@@ -218,6 +221,8 @@ $images = $imagesStmt->fetchAll();
                                             class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 dark:border-gray-700 dark:text-white/90">
                                     </div>
                                 </div>
+
+                                <?php if ($poOk) include __DIR__ . '/preorder-fields.php'; ?>
 
                                 <?php if ($variantsOk): include __DIR__ . '/variants-fields.php'; else: ?>
                                 <!-- Model -->
