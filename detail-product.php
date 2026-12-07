@@ -116,7 +116,7 @@ if (!empty($product['model']) && strpos($product['model'], '|') === false && mb_
 if (mb_stripos($titleCore, $clean($product['brand_name'])) === false) {
     $titleCore .= ' - ' . $clean($product['brand_name']);
 }
-// Banyak kueri berbentuk "<model> spesifikasi"/"harga"; pilih judul terlengkap yang muat (maks 65 karakter)
+// Banyak kueri berbentuk "<model> spesifikasi"/"harga"; pilih judul terlengkap yang muat (maks 60 karakter)
 $titleExtra = trim(strip_tags((string) $product['specifications'])) !== '' ? 'Spesifikasi & Harga' : 'Harga & Stok';
 $seoTitle = $titleCore;
 foreach ([
@@ -124,7 +124,7 @@ foreach ([
     $titleCore . ': ' . $titleExtra,
     $titleCore . ' | Kusuma Trisna Bali',
 ] as $candidate) {
-    if (mb_strlen($candidate) <= 65) {
+    if (mb_strlen($candidate) <= 60) {
         $seoTitle = $candidate;
         break;
     }

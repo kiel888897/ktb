@@ -18,7 +18,7 @@ $waBase = 'https://wa.me/6287779928897?text=';
 $waService = $waBase . rawurlencode('Hello Kusuma Trisna Bali, I would like to arrange an electronics service for my property. Location: ');
 $waSupply = $waBase . rawurlencode('Hello Kusuma Trisna Bali, I am looking for electronics for my property. Items needed: ');
 
-$title = 'Electronics Service for Villas & Hotels in Bali | Kusuma Trisna Bali';
+$title = 'Electronics Service for Bali Villas | Kusuma Trisna Bali';
 $desc = 'Authorized electronics service and supply for villas and hotels in Bali. Free pickup across Bali, on-site checks, and no charge if you decline the repair cost.';
 $url = 'https://www.kusumatrisnabali.com/en/';
 
