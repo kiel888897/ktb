@@ -257,7 +257,7 @@ $arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
                                     class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105">
                             </div>
                             <div class="flex flex-col flex-1 px-1 pt-3 pb-1">
-                                <p class="t-m line-clamp-2 group-hover:text-[var(--accent)] transition-colors"><?= $e($p['name']) ?></p>
+                                <p class="t-m line-clamp-3 sm:line-clamp-2 group-hover:text-[var(--accent)] transition-colors"><?= $e($p['name']) ?></p>
                                 <p class="t-s text-[var(--soft)] mt-1"><?= $e(trim($brandName($p['brand'] ?? '') . ' · ' . ($p['sub_name'] ?? ''), ' ·')) ?></p>
                                 <div class="mt-auto">
                                     <?= $price !== '' ? $price : '<p class="mt-3 t-s font-semibold link-arrow text-[var(--accent)]">Tanya harga ' . $arrow . '</p>' ?>
