@@ -153,7 +153,7 @@ if ($page > $totalPages) {
 | ADD ORDER + LIMIT
 |--------------------------------------------------------------------------
 */
-$sql .= " ORDER BY p.sort_order ASC, p.id DESC LIMIT ? OFFSET ?";
+$sql .= " ORDER BY p.is_featured DESC, p.sort_order ASC, p.id DESC LIMIT ? OFFSET ?";
 $params[] = $perPage;
 $params[] = $offset;
 
