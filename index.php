@@ -239,8 +239,39 @@ $arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
             </div>
         </section>
 
+        <!-- ============ PRODUK UNGGULAN ============ -->
+        <section id="produk" class="max-w-7xl mx-auto px-4 sm:px-6 mt-10 lg:mt-16 scroll-mt-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-4 lg:mb-6">
+                <h2 class="t-h">Produk unggulan</h2>
+                <a href="products.php" class="link-arrow hover:text-[var(--accent)]">Semua <?= $productCount ?> produk <?= $arrow ?></a>
+            </div>
+
+            <ul class="grid grid-cols-2 lg:grid-cols-4 gap-[var(--gap)]" data-reveal>
+                <?php foreach ($featured as $p):
+                    $price = price_badge(variant_rows($pdo, $featuredVariants[(int) $p['id']] ?? [], $p['price'])); ?>
+                    <li class="flex">
+                        <a href="detail-product.php?slug=<?= $e($p['slug']) ?>" class="tile group flex flex-col w-full !p-2 sm:!p-3">
+                            <div class="aspect-square bg-white rounded-[calc(var(--r)-2px)] overflow-hidden flex items-center justify-center p-2 sm:p-4">
+                                <img src="<?= $e(thumb_src($productImg($p['image']), 480)) ?>" alt="<?= $e($p['name']) ?>"
+                                    width="480" height="480" loading="lazy" decoding="async"
+                                    class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105">
+                            </div>
+                            <div class="flex flex-col flex-1 px-1 pt-3 pb-1">
+                                <p class="t-m line-clamp-2 group-hover:text-[var(--accent)] transition-colors"><?= $e($p['name']) ?></p>
+                                <p class="t-s text-[var(--soft)] mt-1"><?= $e(trim($brandName($p['brand'] ?? '') . ' · ' . ($p['sub_name'] ?? ''), ' ·')) ?></p>
+                                <div class="mt-auto">
+                                    <?= $price !== '' ? $price : '<p class="mt-3 t-s font-semibold link-arrow text-[var(--accent)]">Tanya harga ' . $arrow . '</p>' ?>
+                                    <?= preorder_badge($featuredPreorder, (int) $p['id']) ?>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
+
         <!-- ============ JUAL & SERVICE ============ -->
-        <section id="layanan" class="max-w-7xl mx-auto px-4 sm:px-6 mt-[var(--gap)]">
+        <section id="layanan" class="max-w-7xl mx-auto px-4 sm:px-6 mt-16 lg:mt-24">
             <div class="board lg:[grid-auto-rows:96px]" data-reveal>
 
                 <div class="tile col-span-2 lg:col-start-1 lg:col-span-6 lg:row-start-1 lg:row-span-3">
@@ -350,45 +381,6 @@ $arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
                 <span>Distributor &amp; service elektronik resmi · Tabanan, Bali ·</span>
             </div>
         </div>
-
-        <!-- ============ PRODUK UNGGULAN ============ -->
-        <section id="produk" class="max-w-7xl mx-auto px-4 sm:px-6 mt-16 lg:mt-24">
-            <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
-                <h2 class="t-h">Produk unggulan</h2>
-                <a href="products.php" class="link-arrow hover:text-[var(--accent)]">Semua <?= $productCount ?> produk <?= $arrow ?></a>
-            </div>
-
-            <div class="board lg:[grid-auto-rows:120px]" data-reveal>
-                <?php foreach ($featured as $i => $p):
-                    $big = $i === 0;
-                    $place = [
-                        'lg:col-start-1 lg:col-span-6 lg:row-start-1 lg:row-span-4 col-span-2',
-                        'lg:col-start-7 lg:col-span-3 lg:row-start-1 lg:row-span-2',
-                        'lg:col-start-10 lg:col-span-3 lg:row-start-1 lg:row-span-2',
-                        'lg:col-start-7 lg:col-span-3 lg:row-start-3 lg:row-span-2',
-                    ][$i]; ?>
-                    <a href="detail-product.php?slug=<?= $e($p['slug']) ?>"
-                        class="tile group flex flex-col <?= $place ?> <?= $big ? 'aspect-square lg:aspect-auto' : 'aspect-[3/4] lg:aspect-auto' ?>">
-                        <div class="flex-1 min-h-0 flex items-center justify-center <?= $big ? 'p-6 lg:p-10' : 'p-2' ?>">
-                            <img src="<?= $e(thumb_src($productImg($p['image']), $big ? 900 : 480)) ?>" alt="<?= $e($p['name']) ?>"
-                                loading="lazy" decoding="async"
-                                class="blend max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105">
-                        </div>
-                        <div class="pt-3">
-                            <p class="<?= $big ? 't-l' : 't-m' ?> group-hover:text-[var(--accent)] transition-colors"><?= $e($p['name']) ?></p>
-                            <p class="t-s text-[var(--soft)]"><?= $e(trim($brandName($p['brand'] ?? '') . ' · ' . ($p['sub_name'] ?? ''), ' ·')) ?></p>
-                            <?= price_badge(variant_rows($pdo, $featuredVariants[(int) $p['id']] ?? [], $p['price'])) ?>
-                            <?= preorder_badge($featuredPreorder, (int) $p['id']) ?>
-                        </div>
-                    </a>
-                <?php endforeach; ?>
-
-                <a href="products.php" class="tile bg-[var(--accent)] text-white flex flex-col justify-between gap-4 aspect-[3/4] lg:aspect-auto lg:col-start-10 lg:col-span-3 lg:row-start-3 lg:row-span-2 transition-colors hover:bg-[var(--deep)]">
-                    <span class="t-m">Lihat semua <?= $productCount ?> produk di katalog</span>
-                    <span class="link-arrow">Buka katalog <?= $arrow ?></span>
-                </a>
-            </div>
-        </section>
 
         <!-- ============ SERVICE & LACAK ============ -->
         <section id="lacak" class="max-w-7xl mx-auto px-4 sm:px-6 mt-28 lg:mt-40 scroll-mt-6">
